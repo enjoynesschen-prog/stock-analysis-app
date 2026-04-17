@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>股票分析系統 v1</title>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0b0f19;
+    color: #fff;
+    margin: 0;
+}
+
+.header {
+    padding: 15px;
+    background: #111827;
+    text-align: center;
+}
+
+.container {
+    padding: 15px;
+}
+
+.input-box {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+input {
+    padding: 8px;
+    font-size: 16px;
+}
+
+button {
+    padding: 8px 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.card {
+    background: #111827;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.green { color: #4ade80; }
+.red { color: #f87171; }
+.yellow { color: #facc15; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    📊 一頁式股票分析系統 v1（台股）
+</div>
+
+<div class="container">
+
+<div class="input-box">
+    <input id="stock" placeholder="輸入股票代號，例如 6191">
+    <button onclick="loadStock()">分析</button>
+</div>
+
+<div id="tv_chart" class="card"></div>
+
+<div class="card" id="analysis">
+    <h3>📊 技術分析</h3>
+    <p id="trend">趨勢：等待輸入</p>
+    <p id="sr">支撐 / 壓力：載入中</p>
+</div>
+
+<div class="card">
+    <h3>🎯 交易策略</h3>
+    <p class="green">✔ 低檔支撐附近分批進場</p>
+    <p class="yellow">⚠ 避免追高</p>
+    <p class="red">🛑 跌破支撐立即停損</p>
+</div>
+
+</div>
+
+<script>
+
+// K線圖
+function loadChart(stock){
+    document.getElementById("tv_chart").innerHTML = "";
+
+    new TradingView.widget({
+        "width": "100%",
+        "height": 400,
+        "symbol": "TWSE:" + stock,
+        "interval": "D",
+        "timezone": "Asia/Taipei",
+        "theme": "dark",
+        "style": "1",
+        "locale": "zh_TW",
+        "container_id": "tv_chart"
+    });
+}
+
+// 假分析（之後可接 API 升級）
+function analyze(stock){
+
+    let trendText = "";
+    let srText = "";
+
+    if(stock === "6191"){
+        trendText = "趨勢：📈 震盪偏多（波段型）";
+        srText = "支撐：短線整理區 / 中期支撐 / 年線\n壓力：前高 / 套牢區";
+    } else {
+        trendText = "趨勢：待資料分析";
+        srText = "支撐 / 壓力：需接資料庫";
+    }
+
+    document.getElementById("trend").innerText = trendText;
+    document.getElementById("sr").innerText = srText;
+}
+
+// 主函數
+function loadStock(){
+    let stock = document.getElementById("stock").value;
+    loadChart(stock);
+    analyze(stock);
+}
+
+// 預設
+loadStock();
+
+</script>
+
+</body>
+</html>
